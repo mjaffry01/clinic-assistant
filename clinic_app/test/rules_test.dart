@@ -64,6 +64,15 @@ void main() {
     expect(a('Temp °F', '38.5'), contains('°C'));
     expect(a('SpO2 %', '980'), isNotNull);
     expect(a('Pulse', ''), isNull);
+    expect(a('Height cm', '165'), isNull);
+    expect(a('Height cm', '5.6'), contains('feet'));
+    expect(a('Height cm', '1650'), isNotNull);
+    expect(vitalProblem('Height cm', '70', child: true), isNull);
+    final v = Visit(id: 'v', patientId: 'p', date: DateTime(2026, 12, 19), vitals: {'Height cm': '165', 'Weight kg': '61'});
+    Patient aged(int x) => Patient(id: 'p', name: 'T', phone: '', age: x, ageOn: v.date, sex: 'Male');
+    expect((bmiText(v, aged(40)), bmiText(v, aged(10))), ('22.4', ''));
+    v.vitals['Height cm'] = '16';
+    expect(bmiText(v, aged(40)), '');
     expect(vitalProblem('Weight kg', '12', child: true), isNull);
     expect(vitalProblem('SpO2 %', '101', child: true), isNotNull);
   });

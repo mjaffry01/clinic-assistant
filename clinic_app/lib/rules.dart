@@ -184,13 +184,14 @@ String? allergyQuestion(Allergy a) {
   return null;
 }
 
-const vitalLabels = ['BP', 'Pulse', 'Temp °F', 'SpO2 %', 'Weight kg', 'Sugar mg/dL'];
+const vitalLabels = ['BP', 'Pulse', 'Temp °F', 'SpO2 %', 'Height cm', 'Weight kg', 'Sugar mg/dL'];
 
 /// Sample adult limits, kept wide to catch typing mistakes. The doctor must confirm them.
 const _adultLimits = <String, (num, num)>{
   'Pulse': (30, 220),
   'Temp °F': (93, 107),
   'SpO2 %': (60, 100),
+  'Height cm': (100, 230),
   'Weight kg': (25, 250),
   'Sugar mg/dL': (30, 600),
 };
@@ -211,10 +212,22 @@ String? vitalProblem(String label, String raw, {required bool child}) {
   final n = num.tryParse(v);
   if (n == null || !n.isFinite || n < 0) return 'This is not a number.';
   if (label == 'Temp °F' && n >= 34 && n <= 43) return 'This looks like °C. The app records °F.';
+  if (label == 'Height cm' && n >= 3 && n < 8) return 'This looks like feet. The app records cm.';
   if (label == 'SpO2 %' && n > 100) return 'This cannot be more than 100.';
   if (child) return null;
   final (low, high) = _adultLimits[label]!;
   return n < low || n > high ? outside : null;
+}
+
+/// Body mass index of an adult from this visit's height and weight. '' for a child, whose BMI needs growth charts,
+/// and when a reading is missing or looks like a typing mistake.
+String bmiText(Visit v, Patient p) {
+  final cm = num.tryParse(v.vital('Height cm')), kg = num.tryParse(v.vital('Weight kg'));
+  if (p.isChildAt(v.date) || cm == null || kg == null || cm <= 0 || kg <= 0) return '';
+  for (final x in ['Height cm', 'Weight kg']) {
+    if (vitalProblem(x, v.vital(x), child: false) != null && v.vitalsKept[x] != v.vital(x)) return '';
+  }
+  return (kg * 10000 / (cm * cm)).toStringAsFixed(1);
 }
 
 const _foodHi = {

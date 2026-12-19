@@ -251,7 +251,11 @@ class _PreviewScreenState extends State<PreviewScreen> {
         ..own = true;
     }
 
-    final weight = v.vital('Weight kg');
+    final size = [
+      if (v.vital('Height cm').isNotEmpty) ('Height', '${v.vital('Height cm')}\u00A0cm'),
+      if (v.vital('Weight kg').isNotEmpty) ('Weight', '${v.vital('Weight kg')}\u00A0kg'),
+      if (bmiText(v, p) case final x when x.isNotEmpty) ('BMI', x),
+    ];
     // A test whose result is in is under Reports.
     final advised = [for (final x in v.tests) if (!v.reported.containsKey(x)) x];
     final active = v.moves.any((x) => x != 'Rest') || v.moveNote.trim().isNotEmpty;
@@ -264,7 +268,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
       ...v.exam,
       if (v.examNote.trim().isNotEmpty) v.examNote.trim(),
       for (final l in vitalLabels)
-        if (l != 'Weight kg' && v.vital(l).isNotEmpty) '$l ${v.vital(l)}',
+        if (l != 'Weight kg' && l != 'Height cm' && v.vital(l).isNotEmpty) '$l ${v.vital(l)}',
     ].join(', ');
 
     return [
@@ -297,9 +301,9 @@ class _PreviewScreenState extends State<PreviewScreen> {
                     ('Name', p.name),
                     ('Age', '${p.ageAt(v.date)} years'),
                     ('Sex', p.sex),
-                    if (weight.isNotEmpty) ('Weight', '$weight\u00A0kg'),
+                    ...size,
                   ].indexed) ...[
-                    TextSpan(text: '${i == 0 ? '' : '    '}$label:\u00A0'),
+                    TextSpan(text: '${i == 0 ? '' : i == 3 ? '\n' : '    '}$label:\u00A0'),
                     TextSpan(text: x, style: bold),
                   ],
                   TextSpan(text: '\nAllergy: ${p.allergyLine}'),

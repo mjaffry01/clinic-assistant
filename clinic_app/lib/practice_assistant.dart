@@ -256,6 +256,7 @@ class PracticeAssistant implements Assistant {
       'Pulse': after(r'\bpulse\D{0,5}(\d{2,3})\b'),
       'Temp °F': after(r'\btemp(?:erature)?\D{0,5}(\d{2,3}(?:\.\d)?)\b'),
       'SpO2 %': after(r'\bspo2\D{0,5}(\d{2,3})\b'),
+      'Height cm': after(r'\b(?:height|ht)\D{0,5}(\d{2,3}(?:\.\d)?)\b'),
       'Weight kg': after(r'\b(?:weight|wt)\D{0,5}(\d{2,3}(?:\.\d)?)\b'),
       'Sugar mg/dL': after(r'\bsugar\D{0,5}(\d{2,3})\b'),
     }..removeWhere((_, v) => v == null);

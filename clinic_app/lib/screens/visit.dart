@@ -210,6 +210,7 @@ class _VisitScreenState extends State<VisitScreen> {
                     }),
               ),
           ]),
+          if (bmiText(v, p) case final x when x.isNotEmpty) Text('BMI $x', style: const TextStyle(fontWeight: FontWeight.w600)),
           for (final label in vitalLabels)
             if (problem(label) case final text?)
               Notice('Check $label: ${v.vital(label)}. $text Compare it with the slip.',
