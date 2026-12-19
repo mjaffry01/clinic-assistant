@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:clinic_app/app_state.dart';
 import 'package:clinic_app/banned.dart';
 import 'package:clinic_app/generics.dart';
 import 'package:clinic_app/lock.dart';
 import 'package:clinic_app/main.dart';
+import 'package:clinic_app/medicine_list.dart';
 import 'package:clinic_app/models.dart';
 import 'package:clinic_app/regulatory.dart';
 import 'package:clinic_app/rules.dart';
@@ -132,6 +135,7 @@ void main() {
       addTearDown(t.view.reset);
       final app = AppState(MemoryStore());
       await app.load();
+      app.extraNames = readMedicineList(File('../medicine-list/$medicineListFile').readAsStringSync())!;
       await app.addSamples();
       await t.pumpWidget(ClinicApp(state: app, lock: AppLock(MemoryStore())));
       Future<void> tap(Finder f) async {

@@ -21,3 +21,8 @@ Pushing code here updates nobody. To publish a version, commit, then run:
 
 It tests, builds, signs and publishes. `-Draft` stops before publishing.
 The signing key is in `.clinic_release` in the Windows user folder. Keep a copy somewhere safe and never put it on GitHub. If it is lost, every computer needs one update by hand.
+
+## Medicine list
+
+About 9,000 more medicine names come from C-DAC and may be shared only within India, so they are not here or in the setup.
+Give each clinic `medicine-list/ClinicAssistantMedicineList.txt` by hand. They put it in Downloads and tap **Add the list** in Settings. The app keeps it through updates. Some tests need this file.

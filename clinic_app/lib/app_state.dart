@@ -8,7 +8,6 @@ import 'claude_assistant.dart';
 import 'models.dart';
 import 'practice_assistant.dart';
 import 'rules.dart';
-import 'drug_codes.dart';
 import 'generics.dart';
 import 'search.dart';
 import 'seed.dart';
@@ -53,8 +52,10 @@ class AppState extends ChangeNotifier {
     visits.addAll((await store.all('visit')).map((k, j) => MapEntry(k, Visit.fromJson(j))));
     medicines.addAll((await store.all('medicine')).map((k, j) => MapEntry(k, Medicine.fromJson(j))));
     templates.addAll((await store.all('template')).map((k, j) => MapEntry(k, Template.fromJson(j))));
-    templateHistory.addAll((await store.all('templateHistory')).map(
-        (k, j) => MapEntry(k, [for (final x in j['versions'] as List) Map<String, dynamic>.from(x)])));
+    templateHistory.addAll(
+      (await store.all('templateHistory'))
+          .map((k, j) => MapEntry(k, [for (final x in j['versions'] as List) Map<String, dynamic>.from(x)])),
+    );
     _aiLog.addAll(await store.all('aiLog'));
     final setup = await store.all('setup');
     if (setup['profile'] case final p?) profile = DoctorProfile.fromJson(p);
@@ -112,9 +113,9 @@ class AppState extends ChangeNotifier {
   }
 
   List<Patient> withPhone(String phone, {String? except}) => [
-        for (final p in patients.values)
-          if (p.phone == phone && p.id != except) p,
-      ];
+    for (final p in patients.values)
+      if (p.phone == phone && p.id != except) p,
+  ];
 
   Future<void> savePatient(Patient p) {
     patients[p.id] = p;
@@ -123,8 +124,9 @@ class AppState extends ChangeNotifier {
 
   // Visits
 
-  List<Visit> today() => visits.values.where((v) => sameDay(v.date, DateTime.now())).toList()
-    ..sort((a, b) => a.date != b.date ? a.date.compareTo(b.date) : a.id.compareTo(b.id));
+  List<Visit> today() =>
+      visits.values.where((v) => sameDay(v.date, DateTime.now())).toList()
+        ..sort((a, b) => a.date != b.date ? a.date.compareTo(b.date) : a.id.compareTo(b.id));
 
   /// Finished visits, newest first.
   List<Visit> history(String patientId) =>
@@ -243,7 +245,10 @@ class AppState extends ChangeNotifier {
   /// Asks the assistant and reads its reply. Throws when there is no usable one. What was asked
   /// and answered is kept on the device without identifiers, so the doctor can judge it later.
   Future<(T, String)> askAssistant<T>(
-      AssistantTask task, Map<String, dynamic> input, T Function(Map<String, dynamic>) read) async {
+    AssistantTask task,
+    Map<String, dynamic> input,
+    T Function(Map<String, dynamic>) read,
+  ) async {
     final id = newId();
     final entry = <String, dynamic>{
       'on': DateTime.now().toIso8601String(),
@@ -273,9 +278,20 @@ class AppState extends ChangeNotifier {
     return _put('setup', 'server', s == null ? {} : {'address': '${s.server}', 'code': s.accessCode});
   }
 
-  /// Every name in the two government lists, with its form for comparing. Jan Aushadhi names come first.
-  static final _listed = [
-    for (final n in [...genericNames, ...drugCodeNames])
+  /// The C-DAC names, from a file that each clinic adds once. They may be shared only within India, so they are not
+  /// in the setup, which anyone can download.
+  List<String> get extraNames => _extraNames;
+  var _extraNames = const <String>[];
+  set extraNames(List<String> names) {
+    _extraNames = names;
+    _listed = _prepare(names);
+    notifyListeners();
+  }
+
+  /// Every name in the government lists, with its form for comparing. Jan Aushadhi names come first.
+  late var _listed = _prepare(const []);
+  static List<({String name, String plain, bool mixed})> _prepare(List<String> more) => [
+    for (final n in [...genericNames, ...more])
       (name: n, plain: plainName(n), mixed: RegExp(r' and |[+,&]', caseSensitive: false).hasMatch(n)),
   ];
 
@@ -326,7 +342,13 @@ class AppState extends ChangeNotifier {
     if (q.isEmpty) return [];
     int rank(String x) {
       final name = x.toLowerCase();
-      return name.startsWith(q) ? 0 : name.contains(q) ? 1 : (complaintWords[x] ?? '').contains(q) ? 2 : 3;
+      return name.startsWith(q)
+          ? 0
+          : name.contains(q)
+          ? 1
+          : (complaintWords[x] ?? '').contains(q)
+          ? 2
+          : 3;
     }
 
     final all = _complaints;
@@ -356,7 +378,10 @@ class AppState extends ChangeNotifier {
     final old = templates[id];
     if (old == null) return true;
     final before = [...?templateHistory[id]];
-    templateHistory[id] = [...before, {'on': DateTime.now().toIso8601String(), 'template': old.toJson()}];
+    templateHistory[id] = [
+      ...before,
+      {'on': DateTime.now().toIso8601String(), 'template': old.toJson()},
+    ];
     await _put('templateHistory', id, {'versions': templateHistory[id]});
     if (!_failed.contains('templateHistory/$id')) return true;
     templateHistory[id] = before;
@@ -380,10 +405,10 @@ class AppState extends ChangeNotifier {
 
   /// The last copy of each deleted template.
   List<Template> get deletedTemplates => [
-        for (final e in templateHistory.entries)
-          if (!templates.containsKey(e.key) && e.value.isNotEmpty)
-            Template.fromJson(Map<String, dynamic>.from(e.value.last['template'])),
-      ]..sort((a, b) => a.name.compareTo(b.name));
+    for (final e in templateHistory.entries)
+      if (!templates.containsKey(e.key) && e.value.isNotEmpty)
+        Template.fromJson(Map<String, dynamic>.from(e.value.last['template'])),
+  ]..sort((a, b) => a.name.compareTo(b.name));
 
   List<Medicine> findMedicines(String query) {
     final search = MedicineSearch(query);

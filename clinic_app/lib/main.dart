@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'lock.dart';
+import 'medicine_list.dart';
 import 'screens/home.dart';
 import 'screens/lock_screen.dart';
 import 'store.dart';
@@ -14,6 +15,7 @@ Future<void> main() async {
   final state = AppState(store), lock = AppLock(store);
   await state.load();
   await lock.load();
+  await loadMedicineList(state);
   startUpdates(state);
   runApp(ClinicApp(state: state, lock: lock));
 }

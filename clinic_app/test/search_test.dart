@@ -1,6 +1,8 @@
+import 'dart:io';
+
 import 'package:clinic_app/app_state.dart';
-import 'package:clinic_app/drug_codes.dart';
 import 'package:clinic_app/generics.dart';
+import 'package:clinic_app/medicine_list.dart';
 import 'package:clinic_app/models.dart';
 import 'package:clinic_app/rules.dart';
 import 'package:clinic_app/search.dart';
@@ -9,6 +11,7 @@ import 'package:clinic_app/store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  final drugCodeNames = readMedicineList(File('../medicine-list/ClinicAssistantMedicineList.txt').readAsStringSync())!;
   test('every everyday word finds something, and every name it points to exists', () {
     final names = [...genericNames, ...drugCodeNames, for (final m in draftMedicines()) m.salt];
     for (final MapEntry(:key, :value) in everydayWords.entries) {
@@ -24,6 +27,7 @@ for (final v in value) {
   test('"liver tonic" finds liver medicines, and they stay findable once in the doctor\'s list', () async {
     final a = AppState(MemoryStore());
     await a.load();
+    a.extraNames = drugCodeNames;
     for (final q in ['liver', 'Liver tonic', 'tonic for liver']) {
       expect(a.findGenerics(q), contains('Silymarin Tablet 140 mg'), reason: q);
       expect(a.findGenerics(q).any((n) => n.contains('Multivitamin')), isFalse, reason: q);
@@ -35,6 +39,7 @@ for (final v in value) {
   test('"kidney" and words used together are understood', () async {
     final a = AppState(MemoryStore());
     await a.load();
+    a.extraNames = drugCodeNames;
     bool has(String q, String name) => a.findGenerics(q).any((n) => plainName(n).contains(name));
     for (final q in ['kidney', 'kidney med', 'kidney failure', 'renal']) {
       expect(has(q, 'sevelamer'), isTrue, reason: q);
@@ -55,6 +60,7 @@ for (final v in value) {
   test('other words still narrow it down, and salt names still work', () async {
     final a = AppState(MemoryStore());
     await a.load();
+    a.extraNames = drugCodeNames;
     expect(a.findGenerics('cough syrup'), everyElement(contains(RegExp('syrup', caseSensitive: false))));
     expect(a.findMedicines('iron').map((m) => m.id), containsAll(['iron', 'ironsyr']));
     expect(a.findGenerics('blood').any((n) => n.contains('Buspirone')), isFalse, reason: 'whole words only');

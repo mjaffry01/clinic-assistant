@@ -1,16 +1,20 @@
+import 'dart:io';
+
 import 'package:clinic_app/app_state.dart';
-import 'package:clinic_app/drug_codes.dart';
 import 'package:clinic_app/generics.dart';
+import 'package:clinic_app/medicine_list.dart';
 import 'package:clinic_app/models.dart';
 import 'package:clinic_app/rules.dart';
 import 'package:clinic_app/store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  final drugCodeNames = readMedicineList(File('../medicine-list/ClinicAssistantMedicineList.txt').readAsStringSync())!;
   late AppState a;
   setUp(() async {
     a = AppState(MemoryStore());
     await a.load();
+    a.extraNames = drugCodeNames;
   });
 
   test('the two lists together hold more than 11,000 names, with no repeats', () {

@@ -5,7 +5,8 @@ installer/output/
 **/build/
 **/.dart_tool/
 clinic_app/android/local.properties
-# The government list as downloaded. lib/drug_codes.dart holds what the app uses.
+# The C-DAC medicine names: only to be shared within India, so never on GitHub. Clinics get the file by hand.
+medicine-list/
 CommonDrugCodesForIndia_FlatFilePackage/
 # Never: keys, access codes or patient records
 .clinic_server/
