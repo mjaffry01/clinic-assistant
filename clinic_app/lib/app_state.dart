@@ -13,6 +13,7 @@ import 'generics.dart';
 import 'search.dart';
 import 'seed.dart';
 import 'store.dart';
+import 'update.dart';
 
 bool sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -24,6 +25,9 @@ class AppState extends ChangeNotifier {
   /// The clinic server, once the doctor has connected it in Settings. Until then, practice replies.
   ClaudeAssistant? server;
   final Assistant? _given;
+
+  /// Set only in an installed app.
+  Updater? updater;
   Assistant get assistant => _given ?? server ?? const PracticeAssistant();
   final patients = <String, Patient>{};
   final visits = <String, Visit>{};
@@ -148,6 +152,17 @@ class AppState extends ChangeNotifier {
     _timers[v.id]?.cancel();
     _timers[v.id] = Timer(const Duration(milliseconds: 400), () => flush(v));
     notifyListeners();
+  }
+
+  /// Saves what is still waiting. False if anything could not be saved.
+  Future<bool> saveAll() async {
+    for (final id in _timers.keys.toList()) {
+      await flush(visits[id]!);
+    }
+    while (_writes > 0) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    return !saveFailed;
   }
 
   Future<void> flush(Visit v) {

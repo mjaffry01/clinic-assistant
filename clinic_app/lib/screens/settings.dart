@@ -10,6 +10,7 @@ import 'complaints.dart';
 import 'guide.dart';
 import 'lock_screen.dart';
 import 'template.dart';
+import 'update_notice.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -78,6 +79,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: const Text('Save letterhead')),
           if (_saved) const Notice('Letterhead saved.', tone: Tone.good),
         ]),
+        const Panel(title: 'Updates', children: [UpdateNotice(inSettings: true)]),
         const LockPanel(),
         const AssistantSettings(),
         const AssistantCalls(),

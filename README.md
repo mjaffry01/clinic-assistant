@@ -11,3 +11,13 @@ as a PDF locked with the patient's date of birth.
   The setup offers to download Microsoft Visual C++ if it is missing, opens the file only if Microsoft signed it, and works offline with its own copy
 
 Keys, access codes and patient records must never be put in this repository.
+
+## Updates
+
+Installed apps look for a new version on a separate public page, https://github.com/mjaffry01/clinic-assistant-releases, which holds only setup files.
+Pushing code here updates nobody. To publish a version, commit, then run:
+
+    .\installer\release.ps1 -Version 1.3.0 -Notes "What changed, in plain words"
+
+It tests, builds, signs and publishes. `-Draft` stops before publishing.
+The signing key is in `.clinic_release` in the Windows user folder. Keep a copy somewhere safe and never put it on GitHub. If it is lost, every computer needs one update by hand.

@@ -6,6 +6,7 @@ import 'screens/home.dart';
 import 'screens/lock_screen.dart';
 import 'store.dart';
 import 'ui.dart';
+import 'update_web.dart' if (dart.library.io) 'update_io.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +14,7 @@ Future<void> main() async {
   final state = AppState(store), lock = AppLock(store);
   await state.load();
   await lock.load();
+  startUpdates(state);
   runApp(ClinicApp(state: state, lock: lock));
 }
 

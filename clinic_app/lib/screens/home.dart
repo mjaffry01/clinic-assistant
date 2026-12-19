@@ -7,6 +7,7 @@ import '../ui.dart';
 import 'patient.dart';
 import 'register.dart';
 import 'settings.dart';
+import 'update_notice.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -33,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
           TextButton(onPressed: LockScope.read(context).lockNow, child: const Text('Lock')),
       ],
       left: [
+        const UpdateNotice(),
         if (app.profile.missing.isNotEmpty) ...[
           Notice('Before you can print: add the ${app.profile.missing.join(', ')}.',
               tone: Tone.warn,

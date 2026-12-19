@@ -1,5 +1,7 @@
 ; Makes ClinicAssistantSetup.exe. Run build_installer.ps1, which gathers the files first.
-#define AppVersion "1.1.0"
+#ifndef AppVersion
+  #define AppVersion "1.1.0"
+#endif
 
 ; /DTestUrl=... makes a separate test setup: it treats Microsoft Visual C++ as missing, downloads from that address,
 ; and stops before running the file.
@@ -58,7 +60,10 @@ Name: "{autodesktop}\Clinic Assistant"; Filename: "{app}\clinic_app.exe"; Workin
 Name: "{userstartup}\Claude server for Clinic Assistant"; Filename: "{app}\server\clinic_server.exe"; WorkingDir: "{app}\server"; Flags: runminimized; Tasks: serverstart
 
 [Run]
-Filename: "{app}\server\clinic_server.exe"; Description: "Open the Claude server (asks for your Claude key the first time)"; WorkingDir: "{app}\server"; Flags: nowait postinstall skipifsilent
+; After an update from inside the app: open everything again as it was.
+Filename: "{app}\server\clinic_server.exe"; WorkingDir: "{app}\server"; Flags: nowait runminimized; Check: ReopenServer
+Filename: "{app}\clinic_app.exe"; WorkingDir: "{app}"; Flags: nowait; Check: Updated
+Filename: "{app}\server\clinic_server.exe"; Description: "Open the Claude server (asks for your Claude key the first time)"; WorkingDir: "{app}\server"; Flags: nowait postinstall skipifsilent; Check: not ReopenServer
 Filename: "{app}\clinic_app.exe"; Description: "Open Clinic Assistant"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
 Filename: "ms-windows-store://pdp/?ProductId=9NKSQGP7F2NH"; Description: "Get WhatsApp from the Microsoft Store (to send prescriptions)"; Flags: shellexec nowait postinstall skipifsilent unchecked; Check: WhatsAppMissing
 
@@ -67,6 +72,7 @@ Filename: "ms-windows-store://pdp/?ProductId=9NKSQGP7F2NH"; Description: "Get Wh
 [Code]
 var
   DownloadPage: TDownloadWizardPage;
+  ServerWasOpen: Boolean;
 
 { The app carries its own copy of the Microsoft files, so it runs either way. The installed ones get Windows updates. }
 function VcMissing: Boolean;
@@ -114,15 +120,47 @@ begin
     Result := Result + NewLine + NewLine + MemoTasks;
 end;
 
+function Updated: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATED|0}') = '1';
+end;
+
+function ReopenServer: Boolean;
+begin
+  Result := ServerWasOpen;
+end;
+
+{ Runs a short command in 64-bit PowerShell: the 32-bit one cannot see where 64-bit programs are. [Text] goes in as a quoted word named $x. }
+function PowerShell(Text, Command: String; var Code: Integer): Boolean;
+begin
+  StringChangeEx(Text, '''', '''''', True);
+  Result := Exec(ExpandConstant('{sysnative}\WindowsPowerShell\v1.0\powershell.exe'),
+    '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$x = ''' + Text + '''; ' + Command + '"',
+    '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;
+
+{ Files cannot be replaced while they run. Waits for the app to close itself, and closes only the server in this folder. }
+procedure CloseOurs;
+var
+  Code: Integer;
+  Wait: String;
+begin
+  if Updated then
+    Wait := 'Get-Process clinic_app -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq ($x + ''\clinic_app.exe'') } | Wait-Process -Timeout 20 -ErrorAction SilentlyContinue; ';
+  ServerWasOpen := PowerShell(ExpandConstant('{app}'), Wait +
+    '$s = Get-Process clinic_server -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq ($x + ''\server\clinic_server.exe'') }; ' +
+    'if ($s) { $s | Stop-Process -Force; Start-Sleep 1; exit 7 } else { exit 0 }', Code) and (Code = 7);
+  Log('RESULT: server was open: ' + IntToStr(Code));
+end;
+
 { Runs only a file with a valid signature from Microsoft Corporation. }
 function FromMicrosoft(FileName: String): Boolean;
 var
   Code: Integer;
 begin
-  Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-    '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$s = Get-AuthenticodeSignature -LiteralPath ''' + FileName +
-    '''; if ($s.Status -eq ''Valid'' -and $s.SignerCertificate.Subject -match ''(^|, )O=Microsoft Corporation(,|$)'') { exit 0 } else { exit 1 }"',
-    '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+  Result := PowerShell(FileName, '$s = Get-AuthenticodeSignature -LiteralPath $x; ' +
+    'if ($s.Status -eq ''Valid'' -and $s.SignerCertificate.Subject -match ''(^|, )O=Microsoft Corporation(,|$)'') { exit 0 } else { exit 1 }',
+    Code) and (Code = 0);
 end;
 
 { Any failure here is told to the user and the setup goes on, because the app has its own copy. }
@@ -132,6 +170,7 @@ var
   Code: Integer;
 begin
   Result := '';
+  CloseOurs;
   if not WizardIsTaskSelected('vcredist') then exit;
   DownloadPage.Clear;
   DownloadPage.Add('{#VcUrl}', 'vc_redist.x64.exe', '');
