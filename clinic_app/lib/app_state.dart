@@ -278,8 +278,7 @@ class AppState extends ChangeNotifier {
     return _put('setup', 'server', s == null ? {} : {'address': '${s.server}', 'code': s.accessCode});
   }
 
-  /// The C-DAC names, from a file that each clinic adds once. They may be shared only within India, so they are not
-  /// in the setup, which anyone can download.
+  /// The C-DAC names, from the file that the setup puts next to the app.
   List<String> get extraNames => _extraNames;
   var _extraNames = const <String>[];
   set extraNames(List<String> names) {

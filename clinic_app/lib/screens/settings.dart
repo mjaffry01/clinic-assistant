@@ -10,7 +10,6 @@ import 'complaints.dart';
 import 'guide.dart';
 import 'lock_screen.dart';
 import 'template.dart';
-import 'medicine_list_panel.dart';
 import 'update_notice.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -116,11 +115,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ]),
       ],
       right: [
-        const MedicineListPanel(),
         Panel(title: 'Medicines', children: [
           const Notice(
               'The starting medicines, doses, templates and Hindi wording are drafts. The doctor must check them all before use.',
               tone: Tone.warn),
+          if (app.extraNames.isNotEmpty)
+            Text('Search also suggests ${app.extraNames.length} names from Common Drug Codes for India, © 2019 C-DAC, Pune, '
+                'CC BY 4.0, with changes. For use within India only.',
+                style: const TextStyle(color: muted)),
           FilledButton(onPressed: () => push(context, const MedicineScreen()), child: const Text('Add a medicine')),
           for (final m in medicines)
             row(

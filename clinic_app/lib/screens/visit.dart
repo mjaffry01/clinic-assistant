@@ -355,7 +355,7 @@ class _VisitScreenState extends State<VisitScreen> {
             const SubHeading('Not in your list yet'),
             Text(
                 app.extraNames.isEmpty
-                    ? 'Names from the government Jan Aushadhi list. Tap one to set its dose and add it. For about 9,000 more names, add the C-DAC list in Settings.'
+                    ? 'Names from the government Jan Aushadhi list. Tap one to set its dose and add it.'
                     : 'Names from two government lists: Jan Aushadhi, and Common Drug Codes for India (C-DAC). Tap one to set its dose and add it.',
                 style: const TextStyle(color: muted, fontSize: 15)),
             for (final g in generics.take(8))

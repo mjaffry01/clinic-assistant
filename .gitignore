@@ -5,7 +5,7 @@ installer/output/
 **/build/
 **/.dart_tool/
 clinic_app/android/local.properties
-# The C-DAC medicine names: only to be shared within India, so never on GitHub. Clinics get the file by hand.
+# The C-DAC medicine names: only to be shared within India, so not in the code. The setup includes them.
 medicine-list/
 CommonDrugCodesForIndia_FlatFilePackage/
 # Never: keys, access codes or patient records

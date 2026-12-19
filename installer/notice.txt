@@ -1,0 +1,9 @@
+For clinics in India
+
+This is a test version. Use made-up patients only: records are not encrypted or backed up yet.
+
+It is not medical advice. A registered doctor must check every diagnosis, medicine, dose and allergy, and is responsible for every prescription.
+
+This setup includes medicine names from Common Drug Codes for India (Flat Files Package), release of 15 December 2026, copyright (c) 2019 Centre for Development of Advanced Computing (C-DAC), Pune, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with changes. It includes SNOMED CT terms, governed by the SNOMED CT Affiliate License. The names may be used and shared only within India. If you are outside India, do not install or share this setup.
+
+Full disclaimer: https://github.com/mjaffry01/clinic-assistant/blob/main/DISCLAIMER.md

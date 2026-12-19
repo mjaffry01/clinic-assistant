@@ -8,6 +8,7 @@ if (Test-Path $files) { Remove-Item $files -Recurse -Force }
 New-Item -ItemType Directory "$files\server" -Force | Out-Null
 if (-not $App) { $App = "$root\clinic_app\build\windows\x64\runner\Release" }
 Copy-Item "$App\*" $files -Recurse
+Copy-Item "$root\medicine-list\ClinicAssistantMedicineList.txt" $files -ErrorAction Stop
 if (-not $Server) { $Server = "$root\clinic_server\clinic_server.exe" }
 Copy-Item $Server "$files\server\clinic_server.exe"
 $crt = Get-ChildItem "$env:ProgramFiles\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1

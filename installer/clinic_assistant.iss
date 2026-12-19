@@ -44,6 +44,7 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
+InfoBeforeFile=notice.txt
 
 [Tasks]
 Name: vcredist; Description: "Download Microsoft Visual C++ from Microsoft and install it (about 19 MB, Windows may ask for permission)"; Check: VcMissing
