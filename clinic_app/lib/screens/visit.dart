@@ -210,7 +210,13 @@ class _VisitScreenState extends State<VisitScreen> {
                     }),
               ),
           ]),
-          if (bmiText(v, p) case final x when x.isNotEmpty) Text('BMI $x', style: const TextStyle(fontWeight: FontWeight.w600)),
+          for (final x in bodyNotes(v, p))
+            Text(x.text, style: TextStyle(fontWeight: FontWeight.w600, color: x.high ? amber : null)),
+          if (bodyNotes(v, p).isNotEmpty)
+            Text(
+                'Limits for Indian adults. BMI cannot tell muscle from fat.'
+                '${p.sex == 'Female' && p.ageAt(v.date) <= 55 ? ' Neither applies in pregnancy.' : ''}',
+                style: const TextStyle(color: muted, fontSize: 15)),
           for (final label in vitalLabels)
             if (problem(label) case final text?)
               Notice('Check $label: ${v.vital(label)}. $text Compare it with the slip.',

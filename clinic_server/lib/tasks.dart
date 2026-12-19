@@ -196,14 +196,14 @@ You sort a doctor's short visit notes into form fields. $_data The notes may be 
 Copy only what the notes say. Leave out anything denied ("no cough"), only suspected, about another person, or from an earlier illness.
 
 - complaints: what the patient complains of now. Use the exact name from appLists.complaints when one fits, otherwise a short English name. "duration" is written like "3 days" or "1 week", or "" if not given.
-- vitals: readings taken at this visit, as plain numbers, with BP as "120/80". Convert a temperature given in Celsius to Fahrenheit, and a height given in feet and inches to centimetres.
+- vitals: readings taken at this visit, as plain numbers, with BP as "120/80". Convert a temperature given in Celsius to Fahrenheit, and a height or waist given in feet or inches to centimetres.
 - examination: only exact names from appLists.examination that the notes clearly state.''',
     schema: _object({
       'complaints': _list({'name': _text, 'duration': _text}),
       'vitals': _list({
         'name': {
           'type': 'string',
-          'enum': ['BP', 'Pulse', 'Temp °F', 'SpO2 %', 'Height cm', 'Weight kg', 'Sugar mg/dL'],
+          'enum': ['BP', 'Pulse', 'Temp °F', 'SpO2 %', 'Height cm', 'Weight kg', 'Waist cm', 'Sugar mg/dL'],
         },
         'value': _text,
       }),

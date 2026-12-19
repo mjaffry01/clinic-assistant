@@ -255,6 +255,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
       if (v.vital('Height cm').isNotEmpty) ('Height', '${v.vital('Height cm')}\u00A0cm'),
       if (v.vital('Weight kg').isNotEmpty) ('Weight', '${v.vital('Weight kg')}\u00A0kg'),
       if (bmiText(v, p) case final x when x.isNotEmpty) ('BMI', x),
+      if (v.vital('Waist cm').isNotEmpty) ('Waist', '${v.vital('Waist cm')}\u00A0cm'),
     ];
     // A test whose result is in is under Reports.
     final advised = [for (final x in v.tests) if (!v.reported.containsKey(x)) x];
@@ -268,7 +269,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
       ...v.exam,
       if (v.examNote.trim().isNotEmpty) v.examNote.trim(),
       for (final l in vitalLabels)
-        if (l != 'Weight kg' && l != 'Height cm' && v.vital(l).isNotEmpty) '$l ${v.vital(l)}',
+        if (!const ['Height cm', 'Weight kg', 'Waist cm'].contains(l) && v.vital(l).isNotEmpty) '$l ${v.vital(l)}',
     ].join(', ');
 
     return [

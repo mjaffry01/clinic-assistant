@@ -112,7 +112,7 @@ void main() {
     final (app, v, _) = await start();
     v
       ..note = 'PRIVATE NOTE'
-      ..vitals.addAll({'Height cm': '165', 'Weight kg': '61'})
+      ..vitals.addAll({'Height cm': '165', 'Weight kg': '64', 'Waist cm': '94'})
       ..toggleComplaint('Burning urine')
       ..exam.add('Abdomen soft')
       ..tests.addAll(['Urine culture', 'Creatinine'])
@@ -129,14 +129,14 @@ void main() {
     await show(t, app, PreviewScreen(v.id));
     String paper() => t.widgetList<RichText>(find.byType(RichText)).map((x) => x.text.toPlainText()).join('\n');
     for (final x in [
-      'Name:\u00A0Imran Sheikh (sample)', 'Age:\u00A041 years', 'Sex:\u00A0Male', 'Height:\u00A0165\u00A0cm', 'Weight:\u00A061\u00A0kg', 'BMI:\u00A022.4', 'Tests advised: Creatinine', 'Complaints: Burning urine', 'History: Diabetes',
+      'Name:\u00A0Imran Sheikh (sample)', 'Age:\u00A041 years', 'Sex:\u00A0Male', 'Height:\u00A0165\u00A0cm', 'Weight:\u00A064\u00A0kg', 'BMI:\u00A023.5', 'Waist:\u00A094\u00A0cm', 'Tests advised: Creatinine', 'Complaints: Burning urine', 'History: Diabetes',
       'Examination: Abdomen soft', 'Reports: Urine culture: E. coli', 'Clinical summary: Three days of burning.',
       'Suspected, not proved yet: Kidney stone', 'Clinical diagnosis: Urinary tract infection', 'For: Pain',
       'Next visit: after 10 days, about', '10 दिन बाद', 'To check at the next visit: Urine routine',
     ]) {
       expect(paper(), contains(x));
     }
-    expect(paper(), isNot(contains('PRIVATE')));
+    expect(paper(), allOf(isNot(contains('PRIVATE')), isNot(contains('Overweight')), isNot(contains('Waist cm'))));
     v
       ..proof = 'Urine culture: E. coli'
       ..provedFor = v.diagnosis;

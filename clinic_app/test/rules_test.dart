@@ -71,6 +71,31 @@ void main() {
     final v = Visit(id: 'v', patientId: 'p', date: DateTime(2026, 12, 19), vitals: {'Height cm': '165', 'Weight kg': '61'});
     Patient aged(int x) => Patient(id: 'p', name: 'T', phone: '', age: x, ageOn: v.date, sex: 'Male');
     expect((bmiText(v, aged(40)), bmiText(v, aged(10))), ('22.4', ''));
+    List<String> notes(String sex, int age, String kg, String waist) => [
+          for (final x in bodyNotes(
+              Visit(id: 'v', patientId: 'p', date: v.date, vitals: {'Height cm': '100', 'Weight kg': kg, 'Waist cm': waist}),
+              Patient(id: 'p', name: 'T', phone: '', age: age, ageOn: v.date, sex: sex)))
+            x.text.split(' (').first
+        ];
+    // At 100 cm the BMI equals the weight; 25 kg is the lowest weight taken without a question.
+    expect(notes('Male', 40, '25', '89.9'), ['BMI 25.0: Obese', 'Waist 89.9 cm: Normal']);
+    expect(notes('Male', 40, '', '90'), ['Waist 90 cm: High']);
+    expect(notes('Female', 40, '', '79'), ['Waist 79 cm: Normal']);
+    expect(notes('Female', 40, '', '80'), ['Waist 80 cm: High']);
+    expect(notes('Other', 40, '', '95'), isEmpty);
+    expect(notes('Male', 40, '', '36'), isEmpty);
+    expect(notes('Male', 10, '30', '95'), isEmpty);
+    String word(String kg) => bodyNotes(
+            Visit(id: 'v', patientId: 'p', date: v.date, vitals: {'Height cm': '200', 'Weight kg': kg}), aged(40))
+        .single
+        .text;
+    expect([for (final kg in ['73.6', '74', '91.6', '92', '99.6', '100']) word(kg)], [
+      'BMI 18.4: Underweight', 'BMI 18.5: Normal', 'BMI 22.9: Normal', 'BMI 23.0: Overweight', 'BMI 24.9: Overweight',
+      'BMI 25.0: Obese',
+    ]);
+    expect(a('Waist cm', '36'), contains('inches'));
+    expect(a('Waist cm', '94'), isNull);
+    expect(vitalProblem('Waist cm', '48', child: true), isNull);
     v.vitals['Height cm'] = '16';
     expect(bmiText(v, aged(40)), '');
     expect(vitalProblem('Weight kg', '12', child: true), isNull);

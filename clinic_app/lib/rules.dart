@@ -184,7 +184,7 @@ String? allergyQuestion(Allergy a) {
   return null;
 }
 
-const vitalLabels = ['BP', 'Pulse', 'Temp °F', 'SpO2 %', 'Height cm', 'Weight kg', 'Sugar mg/dL'];
+const vitalLabels = ['BP', 'Pulse', 'Temp °F', 'SpO2 %', 'Height cm', 'Weight kg', 'Waist cm', 'Sugar mg/dL'];
 
 /// Sample adult limits, kept wide to catch typing mistakes. The doctor must confirm them.
 const _adultLimits = <String, (num, num)>{
@@ -193,6 +193,7 @@ const _adultLimits = <String, (num, num)>{
   'SpO2 %': (60, 100),
   'Height cm': (100, 230),
   'Weight kg': (25, 250),
+  'Waist cm': (50, 200),
   'Sugar mg/dL': (30, 600),
 };
 
@@ -215,6 +216,7 @@ String? vitalProblem(String label, String raw, {required bool child}) {
   if (label == 'Height cm' && n >= 3 && n < 8) return 'This looks like feet. The app records cm.';
   if (label == 'SpO2 %' && n > 100) return 'This cannot be more than 100.';
   if (child) return null;
+  if (label == 'Waist cm' && n >= 20 && n < 50) return 'This looks like inches. The app records cm.';
   final (low, high) = _adultLimits[label]!;
   return n < low || n > high ? outside : null;
 }
@@ -228,6 +230,29 @@ String bmiText(Visit v, Patient p) {
     if (vitalProblem(x, v.vital(x), child: false) != null && v.vitalsKept[x] != v.vital(x)) return '';
   }
   return (kg * 10000 / (cm * cm)).toStringAsFixed(1);
+}
+
+/// What an adult's BMI and waist mean, for the doctor's screen only. Never printed.
+/// Limits for Indian adults: Misra A et al., J Assoc Physicians India 2009;57:163-170, with the WHO limit of 18.5 for
+/// underweight.
+List<({String text, bool high})> bodyNotes(Visit v, Patient p) {
+  final shown = bmiText(v, p), bmi = num.tryParse(shown), raw = v.vital('Waist cm'), waist = num.tryParse(raw);
+  final waistSure = vitalProblem('Waist cm', raw, child: false) == null || v.vitalsKept['Waist cm'] == raw;
+  final limit = switch (p.sex) { 'Male' => 90, 'Female' => 80, _ => null };
+  return [
+    if (bmi != null)
+      (
+        text: 'BMI $shown: ${switch (bmi) { < 18.5 => 'Underweight', < 23 => 'Normal', < 25 => 'Overweight', _ => 'Obese' }}',
+        high: bmi < 18.5 || bmi >= 23,
+      ),
+    if (waist != null && limit != null && waistSure && !p.isChildAt(v.date))
+      (
+        text: waist >= limit
+            ? 'Waist $raw cm: High ($limit cm or more for a ${p.sex == 'Male' ? 'man' : 'woman'})'
+            : 'Waist $raw cm: Normal',
+        high: waist >= limit,
+      ),
+  ];
 }
 
 const _foodHi = {
