@@ -1,0 +1,16 @@
+# Built files. The installer goes in a GitHub release, not in the code.
+*.exe
+installer/files/
+installer/output/
+**/build/
+**/.dart_tool/
+clinic_app/android/local.properties
+# The government list as downloaded. lib/drug_codes.dart holds what the app uses.
+CommonDrugCodesForIndia_FlatFilePackage/
+# Never: keys, access codes or patient records
+.clinic_server/
+claude_key*
+access_code*
+shared_preferences.json*
+.env*
+*.pdf

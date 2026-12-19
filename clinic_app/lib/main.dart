@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+
+import 'app_state.dart';
+import 'lock.dart';
+import 'screens/home.dart';
+import 'screens/lock_screen.dart';
+import 'store.dart';
+import 'ui.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = await TrialStore.open();
+  final state = AppState(store), lock = AppLock(store);
+  await state.load();
+  await lock.load();
+  runApp(ClinicApp(state: state, lock: lock));
+}
+
+class ClinicApp extends StatelessWidget {
+  final AppState state;
+  final AppLock lock;
+  const ClinicApp({super.key, required this.state, required this.lock});
+  @override
+  Widget build(BuildContext context) => AppScope(
+        state: state,
+        child: LockScope(
+          lock: lock,
+          child: MaterialApp(
+            title: 'Clinic assistant',
+            theme: appTheme(),
+            debugShowCheckedModeBanner: false,
+            builder: (_, child) => LockGate(child: child!),
+            home: const HomeScreen(),
+          ),
+        ),
+      );
+}

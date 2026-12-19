@@ -1,0 +1,7 @@
+name: clinic_server
+description: Holds the Claude API key and answers the clinic app's assistant requests.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.14.3
