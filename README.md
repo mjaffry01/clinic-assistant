@@ -1,5 +1,7 @@
 # Clinic Assistant
 
+> **Disclaimer:** a test version for made-up patients only. It is not medical advice, and a registered doctor must check everything. Older versions of this code contain C-DAC medicine names that may be used and shared only within India. Read the full [disclaimer](DISCLAIMER.md).
+
 A Windows app for one general physician in India: patient records, step-by-step diagnosis with Claude, and prescriptions
 as a PDF locked with the patient's date of birth.
 
