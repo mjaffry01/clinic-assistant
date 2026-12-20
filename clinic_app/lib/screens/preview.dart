@@ -63,7 +63,12 @@ class _PreviewScreenState extends State<PreviewScreen> {
       await use(pdf);
     } catch (e) {
       debugPrint('Prescription output failed: $e');
-      if (mounted) setState(() => _error = 'The prescription could not be prepared. Please try again.');
+      if (mounted) {
+        setState(() {
+          _error = 'The prescription could not be prepared. Please try again.';
+          _next = null;
+        });
+      }
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -106,6 +111,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
         FilledButton(
             onPressed: ready && password.isNotEmpty
                 ? () => _run(blocks, (pdf) async {
+                      if (mounted) setState(() => _next = 'Opening WhatsApp and attaching the PDF. Please do not click or type until it is done.');
                       final next = await widget.send(pdf, file, now.phone, _message(now, doctor));
                       if (mounted) setState(() => _next = next);
                     }, password: password)

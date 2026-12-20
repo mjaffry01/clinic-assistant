@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:printing/printing.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Opens the patient's WhatsApp chat with the PDF ready to paste. WhatsApp lets no other app attach a file or
-/// press Send. Returns what the doctor does next.
+import 'attach_io.dart';
+
+/// Opens the patient's WhatsApp chat and pastes the PDF into it. The doctor checks the chat and presses Send.
+/// Returns what the doctor does next.
 Future<String> sendOnWhatsApp(Uint8List pdf, String file, String phone, String message) async {
   if (!Platform.isWindows) {
     await Printing.sharePdf(bytes: pdf, filename: file);
@@ -21,8 +23,13 @@ Future<String> sendOnWhatsApp(Uint8List pdf, String file, String phone, String m
   try {
     open = await launchUrl(Uri.parse('whatsapp://send?phone=91$phone&text=$text'));
   } catch (_) {}
-  if (!open) await launchUrl(Uri.parse('https://wa.me/91$phone?text=$text'));
-  return 'WhatsApp is opening at $phone, and the PDF is copied. Check the name on the chat, press Ctrl+V to attach it, then press Send.';
+  if (!open) {
+    await launchUrl(Uri.parse('https://wa.me/91$phone?text=$text'));
+    return 'WhatsApp is opening in the browser at $phone, and the PDF is copied. Check the name on the chat, press Ctrl+V to attach it, then press Send.';
+  }
+  return await pasteIntoChat(message)
+      ? 'The PDF is in the WhatsApp chat with $phone. Check the name on the chat, then press Send. If you do not see the PDF, press Ctrl+V there.'
+      : 'The PDF is not attached yet. If WhatsApp shows the chat with $phone, click its message box, press Ctrl+V, then press Send. If WhatsApp says the number is not on WhatsApp, check the number on the patient\'s record.';
 }
 
 /// Keeps the locked PDF long enough to paste it. Copies from earlier days are deleted.

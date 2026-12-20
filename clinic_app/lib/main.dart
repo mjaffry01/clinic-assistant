@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'lock.dart';
 import 'medicine_list.dart';
+import 'open_server_web.dart' if (dart.library.io) 'open_server_io.dart';
 import 'screens/home.dart';
 import 'screens/lock_screen.dart';
 import 'store.dart';
@@ -17,6 +20,7 @@ Future<void> main() async {
   await lock.load();
   await loadMedicineList(state);
   startUpdates(state);
+  unawaited(openServer());
   runApp(ClinicApp(state: state, lock: lock));
 }
 
