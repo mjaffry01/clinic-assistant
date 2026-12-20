@@ -1,5 +1,5 @@
 /// Set by installer/release.ps1, together with pubspec.yaml.
-const appVersion = '1.4.0';
+const appVersion = '1.4.1';
 
 /// Checks that an update was signed with the release key, which is kept off GitHub. Changing this cuts off installed apps.
 const updateKey = 'pdLqv/DF//Yq2szxe11OfSbx/hyXbUqP+aeFDIusUz4=';
